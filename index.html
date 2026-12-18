@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Empty Brackets [] Preflight Check — on the record</title>
+  <title>Empty Brackets [] Preflight Check</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     .font-editorial {
@@ -70,6 +70,9 @@
         </p>
       </div>
       <div class="flex items-center gap-2 flex-wrap">
+        <button id="clearBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-800 transition cursor-pointer">
+          Clear
+        </button>
         <button id="loadSampleBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-800 transition cursor-pointer">
           Reset Sample
         </button>
@@ -102,4 +105,364 @@
           <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Brackets []</span>
           <span id="badgeBrackets" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">0</span>
         </div>
-        <div id="bracketsSummaryText" class="text-xs
+        <div id="bracketsSummaryText" class="text-xs text-zinc-600">No placeholders found</div>
+      </div>
+
+      <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Rhythm</span>
+          <span id="badgeRhythm" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-100 text-zinc-800">--</span>
+        </div>
+        <div id="rhythmSummaryText" class="text-xs text-zinc-600">Sentence pacing check</div>
+      </div>
+    </div>
+
+    <!-- Editor & Live Highlight Preview Split -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left: Raw Passage Box + Punctuation Swaps -->
+      <div class="lg:col-span-7 flex flex-col gap-4">
+        <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <label for="passageInput" class="text-xs font-bold uppercase tracking-wider text-zinc-700">
+              Passage Input (Paste or Type Here)
+            </label>
+            <button id="toggleHighlightBtn" type="button" class="text-[11px] font-semibold text-[#d62828] hover:underline cursor-pointer">
+              Hide Inline Highlights
+            </button>
+          </div>
+          <textarea
+            id="passageInput"
+            rows="8"
+            class="w-full font-editorial text-[16px] leading-relaxed text-zinc-900 bg-zinc-50 border border-zinc-200 focus:border-[#d62828] focus:bg-white rounded-xl p-3.5 outline-none transition resize-y"
+            placeholder="Paste your draft passage here..."
+          ></textarea>
+        </div>
+
+        <!-- One-Click Em-Dash & Punctuation Swap Bar -->
+        <div class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-800">
+                Em-Dash &amp; Punctuation Guardrail
+              </h3>
+              <p class="text-[11px] text-zinc-500">
+                One-click replace for em dashes and double hyphens (<span id="compoundCountLabel">0</span> compound hyphen words also detected).
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-swap="comma" class="swap-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 hover:bg-[#d62828] text-[#d62828] hover:text-white border border-red-200 transition cursor-pointer">
+              Replace with comma (,)
+            </button>
+            <button type="button" data-swap="period" class="swap-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 hover:bg-[#d62828] text-[#d62828] hover:text-white border border-red-200 transition cursor-pointer">
+              Replace with period (.)
+            </button>
+            <button type="button" data-swap="space" class="swap-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 hover:bg-[#d62828] text-[#d62828] hover:text-white border border-red-200 transition cursor-pointer">
+              Replace with space
+            </button>
+          </div>
+        </div>
+
+        <!-- Toggleable Live Inline Highlight Preview -->
+        <div id="highlightPreviewCard" class="bg-white border border-zinc-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b border-zinc-100">
+            <span class="text-xs font-bold uppercase tracking-wider text-zinc-700">Live Highlighted Preview</span>
+            <div class="flex flex-wrap items-center gap-2 text-[10px] font-semibold">
+              <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Jargon</span>
+              <span class="px-1.5 py-0.5 rounded bg-red-100 text-[#d62828]">Em-dash</span>
+              <span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800">Compound</span>
+              <span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800">Bracket []</span>
+            </div>
+          </div>
+          <div id="highlightOutput" class="font-editorial text-[16px] leading-relaxed text-zinc-800 whitespace-pre-wrap break-words max-h-[260px] overflow-y-auto custom-scroll"></div>
+        </div>
+      </div>
+
+      <!-- Right: Readability / Rhythm Stats & Flagged Details -->
+      <div class="lg:col-span-5 flex flex-col gap-4">
+
+        <!-- Readability / Rhythm Check -->
+        <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-800 mb-3">
+            Readability / Rhythm Check
+          </h3>
+          <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="bg-zinc-50 border border-zinc-200/80 rounded-xl p-3">
+              <div id="statSentences" class="text-xl font-extrabold text-zinc-900">0</div>
+              <div class="text-[11px] text-zinc-500">Sentences</div>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200/80 rounded-xl p-3">
+              <div id="statAvgSentence" class="text-xl font-extrabold text-zinc-900">0</div>
+              <div class="text-[11px] text-zinc-500">Avg words / sentence</div>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200/80 rounded-xl p-3">
+              <div id="statStdDev" class="text-xl font-extrabold text-zinc-900">0</div>
+              <div class="text-[11px] text-zinc-500">Length variance (SD)</div>
+            </div>
+            <div class="bg-zinc-50 border border-zinc-200/80 rounded-xl p-3">
+              <div id="statAvgPara" class="text-xl font-extrabold text-zinc-900">0</div>
+              <div class="text-[11px] text-zinc-500">Avg words / paragraph</div>
+            </div>
+          </div>
+          <div id="rhythmInsight" class="text-xs leading-relaxed p-3 rounded-xl bg-zinc-50 border border-zinc-200 text-zinc-700">
+            Write or paste at least two sentences to measure pacing variance.
+          </div>
+        </div>
+
+        <!-- Detected AI Jargon & Cliché List -->
+        <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-800 mb-2.5">
+            Flagged Jargon &amp; Clichés
+          </h3>
+          <div id="jargonList" class="flex flex-wrap gap-1.5 text-xs text-zinc-500">
+            None detected.
+          </div>
+        </div>
+
+        <!-- Empty Brackets & Placeholders List -->
+        <div class="bg-white border border-zinc-200 rounded-2xl p-5 shadow-sm">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-800 mb-2.5">
+            Empty Brackets [] &amp; Placeholders
+          </h3>
+          <div id="bracketList" class="flex flex-wrap gap-1.5 text-xs text-zinc-500">
+            None detected.
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-zinc-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 translate-y-2 transition-all duration-200 pointer-events-none">
+    <span id="toastMsg">Copied!</span>
+  </div>
+
+  <script>
+    const toast = document.getElementById("toast");
+    const toastMsg = document.getElementById("toastMsg");
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastMsg.textContent = msg;
+      toast.classList.remove("opacity-0", "translate-y-2");
+      toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        toast.classList.remove("opacity-100", "translate-y-0");
+      }, 2200);
+    }
+
+    function copyTextSafe(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("Please select and copy manually.");
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    const JARGON_WORDS = [
+      "delve", "tapestry", "seamless", "elevate", "landscape", "testament",
+      "shift", "blueprint", "foster", "navigate", "game-changer",
+      "underscore", "beacon", "leverage", "synergy", "holistic", "robust"
+    ];
+
+    const SAMPLE_PASSAGE = `Independent creators have to navigate a noisy digital landscape—and too many platforms promise a seamless blueprint to elevate your archive.
+
+That sounds nice on paper. In reality, you end up renting shelf space while your receipts vanish []. Look closer and you will see a clear shift--artists want simple, game-changer tools that actually let them keep the source file [insert release link].
+
+When we delve into media history, the strongest independent archives are built with well-documented, low-friction habits rather than TBD buzzwords.`;
+
+    const passageInput = document.getElementById("passageInput");
+    const highlightOutput = document.getElementById("highlightOutput");
+    const highlightPreviewCard = document.getElementById("highlightPreviewCard");
+    const toggleHighlightBtn = document.getElementById("toggleHighlightBtn");
+
+    let showHighlights = true;
+
+    const jargonRegex = new RegExp(`\\b(${JARGON_WORDS.map((w) => w.replace("-", "\\-")).join("|")})\\b`, "gi");
+    const emdashRegex = /(—|--)/g;
+    const compoundRegex = /\b[a-zA-Z]{2,}-[a-zA-Z]{2,}\b/g;
+    const bracketRegex = /(\[\s*\]|\[[^\]]*(?:insert|tbd|todo|placeholder|\.\.\.)[^\]]*\]|\bTBD\b)/gi;
+
+    function analyzeAndRender() {
+      const text = passageInput.value;
+
+      // 1. AI Jargon & Clichés
+      const jargonMatches = text.match(jargonRegex) || [];
+      document.getElementById("badgeJargon").textContent = jargonMatches.length;
+      document.getElementById("jargonSummaryText").textContent =
+        jargonMatches.length === 0 ? "Clean voice" : `${jargonMatches.length} flagged word${jargonMatches.length === 1 ? "" : "s"}`;
+
+      const jargonCounts = {};
+      jargonMatches.forEach((m) => {
+        const key = m.toLowerCase();
+        jargonCounts[key] = (jargonCounts[key] || 0) + 1;
+      });
+      const jargonListEl = document.getElementById("jargonList");
+      const jargonKeys = Object.keys(jargonCounts);
+      if (jargonKeys.length === 0) {
+        jargonListEl.innerHTML = `<span class="text-emerald-700 font-semibold">No AI jargon detected.</span>`;
+      } else {
+        jargonListEl.innerHTML = jargonKeys
+          .map((k) => `<span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-900 border border-amber-200 font-semibold">${escapeHtml(k)} <span class="opacity-70">(${jargonCounts[k]})</span></span>`)
+          .join("");
+      }
+
+      // 2. Em-Dashes & Compound Hyphens
+      const emCount = (text.match(/—/g) || []).length;
+      const doubleCount = (text.match(/--/g) || []).length;
+      const totalEmdash = emCount + doubleCount;
+      const compoundMatches = (text.match(compoundRegex) || []).filter((w) => !JARGON_WORDS.includes(w.toLowerCase()));
+
+      document.getElementById("badgeEmdash").textContent = totalEmdash;
+      document.getElementById("emdashSummaryText").textContent = `${emCount} em dash, ${doubleCount} double`;
+      document.getElementById("compoundCountLabel").textContent = compoundMatches.length;
+
+      // 3. Empty Brackets & Placeholders
+      const bracketMatches = text.match(bracketRegex) || [];
+      document.getElementById("badgeBrackets").textContent = bracketMatches.length;
+      document.getElementById("bracketsSummaryText").textContent =
+        bracketMatches.length === 0 ? "No placeholders" : `${bracketMatches.length} item${bracketMatches.length === 1 ? "" : "s"} to fill`;
+
+      const bracketListEl = document.getElementById("bracketList");
+      if (bracketMatches.length === 0) {
+        bracketListEl.innerHTML = `<span class="text-emerald-700 font-semibold">No empty brackets or TBD tags.</span>`;
+      } else {
+        bracketListEl.innerHTML = bracketMatches
+          .map((b) => `<span class="px-2 py-1 rounded-lg bg-purple-100 text-purple-900 border border-purple-200 font-mono font-bold text-[11px]">${escapeHtml(b)}</span>`)
+          .join("");
+      }
+
+      // 4. Readability / Rhythm Check
+      const paragraphs = text.split(/\n+/).map((p) => p.trim()).filter((p) => p.length > 0);
+      const sentences = text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => s.length > 0);
+
+      const wordCount = (s) => (s.match(/[a-zA-Z0-9']+/g) || []).length;
+      const sentenceLens = sentences.map(wordCount).filter((n) => n > 0);
+      const paraLens = paragraphs.map(wordCount).filter((n) => n > 0);
+
+      const sCount = sentenceLens.length;
+      const avgS = sCount ? sentenceLens.reduce((a, b) => a + b, 0) / sCount : 0;
+      const variance = sCount > 1
+        ? sentenceLens.reduce((sum, n) => sum + Math.pow(n - avgS, 2), 0) / sCount
+        : 0;
+      const stdDev = Math.sqrt(variance);
+      const avgP = paraLens.length ? paraLens.reduce((a, b) => a + b, 0) / paraLens.length : 0;
+
+      document.getElementById("statSentences").textContent = sCount;
+      document.getElementById("statAvgSentence").textContent = avgS.toFixed(1);
+      document.getElementById("statStdDev").textContent = stdDev.toFixed(1);
+      document.getElementById("statAvgPara").textContent = avgP.toFixed(1);
+
+      const badgeRhythm = document.getElementById("badgeRhythm");
+      const rhythmSummaryText = document.getElementById("rhythmSummaryText");
+      const rhythmInsight = document.getElementById("rhythmInsight");
+
+      if (sCount < 2) {
+        badgeRhythm.textContent = "--";
+        badgeRhythm.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-zinc-100 text-zinc-700";
+        rhythmSummaryText.textContent = "Need 2+ sentences";
+        rhythmInsight.textContent = "Add at least two sentences to measure rhythm variance.";
+      } else if (stdDev >= 6) {
+        badgeRhythm.textContent = "Human";
+        badgeRhythm.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800";
+        rhythmSummaryText.textContent = "Varied sentence mix";
+        rhythmInsight.textContent = "Strong pacing. You are mixing short punches with longer thoughts instead of sitting at one flat sentence length.";
+      } else if (stdDev >= 3.5) {
+        badgeRhythm.textContent = "Balanced";
+        badgeRhythm.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800";
+        rhythmSummaryText.textContent = "Moderate variation";
+        rhythmInsight.textContent = "Solid flow. Adding one short punchy line could sharpen the rhythm further.";
+      } else {
+        badgeRhythm.textContent = "Flat";
+        badgeRhythm.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-[#d62828]";
+        rhythmSummaryText.textContent = "Uniform AI-like pace";
+        rhythmInsight.textContent = "Most sentences are close to the same length. Try breaking up a long sentence or dropping in a quick 4-word line.";
+      }
+
+      // Build Inline Highlighted Preview
+      let html = escapeHtml(text);
+      html = html.replace(bracketRegex, (m) => `<mark class="hl-bracket">${m}</mark>`);
+      html = html.replace(emdashRegex, (m) => `<mark class="hl-emdash">${m}</mark>`);
+      html = html.replace(jargonRegex, (m) => `<mark class="hl-jargon">${m}</mark>`);
+      html = html.replace(/\b([a-zA-Z]{2,}-[a-zA-Z]{2,})\b/g, (m) => {
+        if (JARGON_WORDS.includes(m.toLowerCase())) return m;
+        return `<mark class="hl-compound">${m}</mark>`;
+      });
+
+      highlightOutput.innerHTML = html || `<span class="text-zinc-400 italic">Your highlighted preview will appear here...</span>`;
+    }
+
+    document.querySelectorAll(".swap-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.dataset.swap;
+        const current = passageInput.value;
+        if (!/(—|--)/.test(current)) {
+          showToast("No em dashes or double hyphens found to replace.");
+          return;
+        }
+        let updated = current;
+        if (mode === "comma") {
+          updated = current.replace(/\s*(—|--)\s*/g, ", ");
+        } else if (mode === "period") {
+          updated = current.replace(/\s*(—|--)\s*/g, ". ");
+        } else {
+          updated = current.replace(/\s*(—|--)\s*/g, " ");
+        }
+        passageInput.value = updated;
+        analyzeAndRender();
+        showToast(`Replaced em dashes with ${mode === "comma" ? "commas" : mode === "period" ? "periods" : "spaces"}!`);
+      });
+    });
+
+    toggleHighlightBtn.addEventListener("click", () => {
+      showHighlights = !showHighlights;
+      highlightPreviewCard.classList.toggle("hidden", !showHighlights);
+      toggleHighlightBtn.textContent = showHighlights ? "Hide Inline Highlights" : "Show Inline Highlights";
+    });
+
+    passageInput.addEventListener("input", analyzeAndRender);
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      passageInput.value = "";
+      analyzeAndRender();
+      passageInput.focus();
+      showToast("Cleared! Ready for your text.");
+    });
+
+    document.getElementById("loadSampleBtn").addEventListener("click", () => {
+      passageInput.value = SAMPLE_PASSAGE;
+      analyzeAndRender();
+      showToast("Sample passage restored.");
+    });
+
+    document.getElementById("copyCleanBtn").addEventListener("click", () => {
+      copyTextSafe(passageInput.value, "Passage text copied to clipboard!");
+    });
+
+    passageInput.value = SAMPLE_PASSAGE;
+    analyzeAndRender();
+  </script>
+</body>
+</html>
